@@ -470,28 +470,12 @@ public final class Hooks {
 	}
 
 	@Nullable
-	public static BlockState getStateForPlacement(Block block, BlockPlaceContext context, @Nullable BlockState originalState) {
+	public static BlockState getStateForPlacement(BlockPlaceContext context, @Nullable BlockState originalState) {
 		if (SnowCommonConfig.restoreOriginalBlocks) {
 			return originalState;
 		}
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
-		if (block == Blocks.SNOW) {
-			BlockState state = level.getBlockState(pos);
-			if (state.hasProperty(SnowLayerBlock.LAYERS)) {
-				int i = state.getValue(SnowLayerBlock.LAYERS);
-				return state.setValue(SnowLayerBlock.LAYERS, Math.min(8, i + 1));
-			} else if (state.hasProperty(SnowVariant.OPTIONAL_LAYERS)) {
-				int i = state.getValue(SnowVariant.OPTIONAL_LAYERS);
-				return state.setValue(SnowVariant.OPTIONAL_LAYERS, Math.min(8, i + 1));
-			}
-			if (SnowCommonConfig.fancySnowOnUpperSlab) {
-				BlockState stateBelow = level.getBlockState(pos.below());
-				if (stateBelow.getBlock() instanceof SlabBlock) {
-					return CoreModule.SNOW_BLOCK.defaultBlockState();
-				}
-			}
-		}
 		var blockEntityData = context.getItemInHand().get(DataComponents.BLOCK_ENTITY_DATA);
 		if (originalState != null && blockEntityData != null) {
 			Identifier id = blockEntityData.copyTagWithoutId().read(BLOCK_ENTITY_ID).orElse(null);

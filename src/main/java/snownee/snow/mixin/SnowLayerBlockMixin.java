@@ -30,6 +30,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -137,6 +138,26 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 	@WrapMethod(method = "randomTick")
 	private void srm_randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, Operation<Void> original) {
 		Hooks.randomTick(state, level, pos, random);
+	}
+
+	// Placement mods such as Servux can call the block directly, bypassing BlockItem#getPlacementState.
+	@Inject(method = "getStateForPlacement", at = @At("HEAD"), cancellable = true)
+	private void srm_getStateForPlacement(BlockPlaceContext context, CallbackInfoReturnable<BlockState> ci) {
+		if (this != Blocks.SNOW || SnowCommonConfig.restoreOriginalBlocks) {
+			return;
+		}
+		Level level = context.getLevel();
+		BlockPos pos = context.getClickedPos();
+		BlockState state = level.getBlockState(pos);
+		if (state.hasProperty(SnowLayerBlock.LAYERS)) {
+			int i = state.getValue(SnowLayerBlock.LAYERS);
+			ci.setReturnValue(state.setValue(SnowLayerBlock.LAYERS, Math.min(8, i + 1)));
+		} else if (state.hasProperty(SnowVariant.OPTIONAL_LAYERS)) {
+			int i = state.getValue(SnowVariant.OPTIONAL_LAYERS);
+			ci.setReturnValue(state.setValue(SnowVariant.OPTIONAL_LAYERS, Math.min(8, i + 1)));
+		} else if (SnowCommonConfig.fancySnowOnUpperSlab && level.getBlockState(pos.below()).getBlock() instanceof SlabBlock) {
+			ci.setReturnValue(CoreModule.SNOW_BLOCK.defaultBlockState());
+		}
 	}
 
 	@WrapMethod(method = "canBeReplaced")

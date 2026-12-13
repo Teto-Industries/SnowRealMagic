@@ -88,6 +88,6 @@ public abstract class BlockItemMixin extends Item {
 					value = "INVOKE",
 					target = "Lnet/minecraft/world/level/block/Block;getStateForPlacement(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/level/block/state/BlockState;"))
 	private @Nullable BlockState srm_getPlacementState(Block block, BlockPlaceContext context, Operation<@Nullable BlockState> original) {
-		return Hooks.getStateForPlacement(block, context, original.call(block, context));
+		return Hooks.getStateForPlacement(context, original.call(block, context));
 	}
 }
